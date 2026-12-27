@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To Angel, From the Silence</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1f1428 0%, #0d0a12 70%);
+      color: #f4eef6;
+      font-family: "Georgia", "Times New Roman", serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px 80px;
+      line-height: 1.75;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .title {
+      font-size: 1.45rem;
+      color: #f3c969;
+      letter-spacing: 0.5px;
+      min-height: 2rem;
+    }
+
+    .stanza {
+      margin-bottom: 28px;
+    }
+
+    .line {
+      font-size: 1.05rem;
+      min-height: 1.75rem;
+      opacity: 0.96;
+    }
+
+    .final-stanza .line {
+      color: #f48fb1;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background-color: #f3c969;
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    .heart-section {
+      display: none;
+      text-align: center;
+      margin-top: 32px;
+    }
+
+    .heart {
+      font-size: 3.4rem;
+      color: #f48fb1;
+      display: inline-block;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); text-shadow: 0 0 12px rgba(244, 143, 177, 0.4); }
+      50% { transform: scale(1.18); text-shadow: 0 0 24px rgba(244, 143, 177, 0.85); }
+    }
+
+    .closing {
+      margin-top: 14px;
+      font-size: 1.05rem;
+      color: #80deea;
+      font-style: italic;
+      min-height: 1.5rem;
+    }
+
+    .replay-btn {
+      display: none;
+      margin: 28px auto 0;
+      padding: 8px 20px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #f4eef6;
+      border-radius: 20px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .replay-btn:hover {
+      border-color: #f48fb1;
+      color: #f48fb1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div id="title" class="title"></div>
+    </div>
+    <div id="poem"></div>
+    <div id="heartSection" class="heart-section">
+      <div class="heart">♥</div>
+      <div id="closing" class="closing"></div>
+      <button id="replayBtn" class="replay-btn" onclick="startPoem()">Read again</button>
+    </div>
+  </div>
+
+  <script>
+    const stanzas = [
+      [
+        "It’s been too quiet since the last time we spoke,",
+        "A heavy silence where my patience broke.",
+        "And I miss you, Angel, more than words can hold,",
+        "Though the distance between us is growing cold."
+      ],
+      [
+        "You haunt my mind at the strangest times,",
+        "In quiet rooms, in the middle of rhymes.",
+        "Even in church, when I’m bowed in prayer,",
+        "I close my eyes and find you standing there.",
+        "Just the thought of you sends a rush right through me—",
+        "A dizzying pull, completely undoing me,",
+        "Making my heart race, losing all control,",
+        "Leaving you deep inside of my soul."
+      ],
+      [
+        "I have never played games with the love I gave,",
+        "It wasn’t a phase, it was real and brave.",
+        "I meant every promise, every word I said,",
+        "Every late-night whisper, every plan ahead.",
+        "So it hurts to be doubted, to be called a lie,",
+        "To watch you question my heart and wonder why—",
+        "Why you’re convinced I’m just playing a part,",
+        "When I’ve handed you nothing but an honest heart."
+      ],
+      [
+        "I’m not here to rush you, or make a demand,",
+        "I just want my feelings to be seen as they stand.",
+        "The silence between us has weighed on my mind,",
+        "And I’m honestly wondering what’s left to find.",
+        "Is there still a chance for the two of us here?",
+        "Is there a future, or is the end near?"
+      ],
+      [
+        "Because deep in my heart, what I truly desire",
+        "Is to build back our trust and relight that fire.",
+        "I just wanted to tell you my truth, plain and clear—",
+        "That I love you, I miss you, and I’m still right here."
+      ]
+    ];
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    async function typeText(element, text, delay = 38) {
+      const cursor = document.createElement("span");
+      cursor.className = "cursor";
+      element.appendChild(cursor);
+
+      for (const char of text) {
+        cursor.insertAdjacentText("beforebegin", char);
+        await sleep(delay);
+      }
+
+      cursor.remove();
+    }
+
+    async function startPoem() {
+      const titleEl = document.getElementById("title");
+      const poemEl = document.getElementById("poem");
+      const heartSection = document.getElementById("heartSection");
+      const closingEl = document.getElementById("closing");
+      const replayBtn = document.getElementById("replayBtn");
+
+      titleEl.textContent = "";
+      poemEl.innerHTML = "";
+      closingEl.textContent = "";
+      heartSection.style.display = "none";
+      replayBtn.style.display = "none";
+
+      await typeText(titleEl, "To Angel, From the Silence", 65);
+      await sleep(800);
+
+      for (let i = 0; i < stanzas.length; i++) {
+        const stanzaDiv = document.createElement("div");
+        stanzaDiv.className = "stanza" + (i === stanzas.length - 1 ? " final-stanza" : "");
+        poemEl.appendChild(stanzaDiv);
+
+        for (const line of stanzas[i]) {
+          const lineDiv = document.createElement("div");
+          lineDiv.className = "line";
+          stanzaDiv.appendChild(lineDiv);
+
+          const speed = line.startsWith("That I love you") ? 65 : 36;
+          await typeText(lineDiv, line, speed);
+          lineDiv.scrollIntoView({ behavior: "smooth", block: "end" });
+          await sleep(380);
+        }
+
+        await sleep(950);
+      }
+
+      heartSection.style.display = "block";
+      heartSection.scrollIntoView({ behavior: "smooth", block: "end" });
+      await sleep(600);
+      await typeText(closingEl, "...still right here.", 85);
+      replayBtn.style.display = "inline-block";
+    }
+
+    window.addEventListener("DOMContentLoaded", startPoem);
+  </script>
+</body>
+</html>
