@@ -48,8 +48,6 @@
       border-radius: 18px;
       padding: 22px 24px;
       margin-bottom: 20px;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
       opacity: 0;
       transform: translateY(14px);
@@ -144,13 +142,6 @@
       font-family: inherit;
       font-size: 0.92rem;
       cursor: pointer;
-      transition: all 0.25s ease;
-    }
-
-    .replay-btn:hover {
-      background: rgba(230, 57, 86, 0.2);
-      border-color: #ffd1dc;
-      color: #fdf6f0;
     }
   </style>
 </head>
@@ -228,19 +219,27 @@
       }
     ];
 
-    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    function sleep(ms) {
+      return new Promise(function (resolve) {
+        setTimeout(resolve, ms);
+      });
+    }
 
-    async function typeText(element, text, delay = 36) {
+    async function typeText(element, text, delay) {
+      const textNode = document.createTextNode("");
       const cursor = document.createElement("span");
       cursor.className = "cursor";
+      element.appendChild(textNode);
       element.appendChild(cursor);
 
-      for (const char of text) {
-        cursor.insertAdjacentText("beforebegin", char);
-        await sleep(delay);
+      for (let i = 0; i < text.length; i++) {
+        textNode.nodeValue += text[i];
+        await sleep(delay || 34);
       }
 
-      cursor.remove();
+      if (cursor.parentNode) {
+        cursor.parentNode.removeChild(cursor);
+      }
     }
 
     async function startPoem() {
@@ -262,7 +261,7 @@
       for (let i = 0; i < stanzas.length; i++) {
         const isLast = i === stanzas.length - 1;
         const cardDiv = document.createElement("div");
-        cardDiv.className = "card" + (isLast ? " final-card" : "");
+        cardDiv.className = isLast ? "card final-card" : "card";
 
         const labelDiv = document.createElement("div");
         labelDiv.className = "card-number";
@@ -271,20 +270,20 @@
 
         poemEl.appendChild(cardDiv);
 
-        // Trigger smooth fade-in and slide-up
         await sleep(60);
         cardDiv.classList.add("visible");
-        cardDiv.scrollIntoView({ behavior: "smooth", block: "center" });
+        try { cardDiv.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
         await sleep(350);
 
-        for (const line of stanzas[i].lines) {
+        for (let j = 0; j < stanzas[i].lines.length; j++) {
+          const line = stanzas[i].lines[j];
           const lineDiv = document.createElement("div");
           lineDiv.className = "line";
           cardDiv.appendChild(lineDiv);
 
-          const speed = line.startsWith("That I love you") ? 65 : 34;
+          const speed = line.indexOf("That I love you") === 0 ? 65 : 34;
           await typeText(lineDiv, line, speed);
-          cardDiv.scrollIntoView({ behavior: "smooth", block: "end" });
+          try { cardDiv.scrollIntoView({ behavior: "smooth", block: "end" }); } catch (e) {}
           await sleep(360);
         }
 
@@ -292,13 +291,13 @@
       }
 
       heartSection.style.display = "block";
-      heartSection.scrollIntoView({ behavior: "smooth", block: "end" });
+      try { heartSection.scrollIntoView({ behavior: "smooth", block: "end" }); } catch (e) {}
       await sleep(550);
       await typeText(closingEl, "...still right here.", 85);
       replayBtn.style.display = "inline-block";
     }
 
-    window.addEventListener("DOMContentLoaded", startPoem);
+    startPoem();
   </script>
 </body>
 </html>
